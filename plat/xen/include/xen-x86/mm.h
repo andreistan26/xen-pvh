@@ -43,7 +43,7 @@
 #define CONST(x) x
 #endif
 
-#ifdef XEN_PARAVIRT
+#if (defined XEN_PARAVIRT) && (defined CONFIG_XEN_PV)
 #include <xen-x86/mm_pv.h>
 #endif
 
@@ -171,7 +171,7 @@ typedef unsigned long paddr_t;
 typedef unsigned long maddr_t;
 
 extern pgentry_t *pt_base;
-#ifdef XEN_PARAVIRT
+#if (defined XEN_PARAVIRT) && (defined CONFIG_XEN_PV)
 extern unsigned long *phys_to_machine_mapping;
 #endif
 
@@ -190,17 +190,29 @@ static __inline__ paddr_t machine_to_phys(maddr_t machine)
 	return phys;
 }
 
+#ifdef XEN_PARAVIRT
 #define VIRT_START                 ((unsigned long)(__TEXT))
+#else
+#define VIRT_START		   0
+#endif
 
+#ifdef XEN_PARAVIRT
 #define to_phys(x)                 ((unsigned long)(x)-VIRT_START)
 #define to_virt(x)                 ((void *)((unsigned long)(x)+VIRT_START))
-
+#else
+#define to_phys(x)		   ukplat_virt_to_phys(x)
+#define to_virt(x)                 ((void *)((unsigned long)(x)+VIRT_START))
+#endif
 #define virt_to_pfn(_virt)         (PFN_DOWN(to_phys(_virt)))
 #define virt_to_mfn(_virt)         (pfn_to_mfn(virt_to_pfn(_virt)))
 #define mach_to_virt(_mach)        (to_virt(machine_to_phys(_mach)))
 #define virt_to_mach(_virt)        (phys_to_machine(to_phys(_virt)))
 #define mfn_to_virt(_mfn)          (to_virt(mfn_to_pfn(_mfn) << PAGE_SHIFT))
 #define pfn_to_virt(_pfn)          (to_virt((_pfn) << PAGE_SHIFT))
+
+#ifndef XEN_PARAVIRT
+#define pfn_to_mfn(__pfn)	   ((unsigned long) __pfn)
+#endif
 
 /* Pagetable walking. */
 #define pte_to_mfn(_pte)           (((_pte) & (PADDR_MASK&PAGE_MASK)) >> L1_PAGETABLE_SHIFT)
