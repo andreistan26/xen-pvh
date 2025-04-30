@@ -26,7 +26,6 @@
 #include <uk/plat/lcpu.h>
 #include <uk/semaphore.h>
 #include <uk/xen/gnttab.h>
-#include <xen/grant_table.h>
 #if defined(__i386__) || defined(__x86_64__)
 #include <xen-x86/mm.h>
 
@@ -219,6 +218,7 @@ unsigned long gnttab_end_transfer(grant_ref_t gref)
 
 	return frame;
 }
+
 grant_ref_t gnttab_alloc_and_grant(void **map, struct uk_alloc *a)
 {
 	void *page;

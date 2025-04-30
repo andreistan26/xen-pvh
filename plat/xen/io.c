@@ -36,7 +36,6 @@
 #elif (defined __ARM_32__) || (defined __ARM_64__)
 #include <xen-arm/mm.h>
 #endif
-
 #include <uk/plat/io.h>
 
 #ifdef CONFIG_PAGING

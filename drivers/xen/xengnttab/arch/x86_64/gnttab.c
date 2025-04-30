@@ -73,32 +73,24 @@ out:
 void *gnttab_reserve_memory(unsigned int pages)
 {
 	struct ukplat_memregion_desc *mrd;
-	__sz last = 0;
+	__sz previous_region_end = 0;
 	__sz size = (unsigned long) pages * PAGE_SIZE;
 
-	/* FIXME: delete debugging purpose */
 	ukplat_memregion_foreach(&mrd, 0, 0, 0) {
-		uk_pr_debug("%lx -> %lx, size=%lx\n", mrd->pbase,
-			mrd->pbase + mrd->pg_count * PAGE_SIZE, mrd->pg_count * PAGE_SIZE);
-	}
-
-	ukplat_memregion_foreach(&mrd, 0, 0, 0) {
-		if (last == 0) {
-			last = mrd->pbase + mrd->pg_count * PAGE_SIZE;
+		if (previous_region_end == 0) {
+			previous_region_end = mrd->pbase + mrd->pg_count * PAGE_SIZE;
 			continue;
 		}
 
-		if (last + size <= mrd->pbase)
-			return (void *) last;
+		if (previous_region_end + size <= mrd->pbase)
+			return (void *) previous_region_end;
 
-		last = mrd->pbase + mrd->pg_count * PAGE_SIZE;
+		previous_region_end = mrd->pbase + mrd->len;
 	}
 	/* The address must be a valid 32bit address as we are unsing gnttab v1
 	 * entries */
 
-	/* FIXME: Do we still need to add the mrd? since at this point
-	 * the pagetable is already populated */
-	return (void *)last;
+	return (void *)previous_region_end;
 }
 
 grant_entry_v1_t *gnttab_arch_init(int grant_frames_num)
@@ -110,8 +102,8 @@ grant_entry_v1_t *gnttab_arch_init(int grant_frames_num)
 	grant_entry_v1_t *gnte = NULL;
 
 	pt = ukplat_pt_get_active();
-	gnte = (grant_entry_v1_t *) gnttab_reserve_memory(grant_frames_num);
-	pfn = (__sz) gnte >> PAGE_SHIFT;
+	gnte = (grant_entry_v1_t *)gnttab_reserve_memory(grant_frames_num);
+	pfn = (__sz)gnte >> PAGE_SHIFT;
 
 	for (i = grant_frames_num - 1; i >= 0; i--) {
 		xatp.domid = DOMID_SELF;
@@ -129,8 +121,6 @@ grant_entry_v1_t *gnttab_arch_init(int grant_frames_num)
 		uk_pr_err("Could not map grant pages at address %p, err=%d\n", gnte, rc);
 		return NULL;
 	}
-
-	uk_pr_debug("Mapped grants starting at PFN=%lu, count=%d\n", pfn, grant_frames_num);
 
 	return gnte;
 }

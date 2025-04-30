@@ -38,6 +38,7 @@ config XEN_PV
         default n if XEN_PVH
         default n
         depends on !HAVE_PAGING
+	depends on !HAVE_SYSCALL
         imply XEN_PV_BUILD_P2M
 
 config XEN_PV_BUILD_P2M

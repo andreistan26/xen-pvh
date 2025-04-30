@@ -43,7 +43,7 @@
 #define CONST(x) x
 #endif
 
-#if (defined XEN_PARAVIRT) && (defined CONFIG_XEN_PV)
+#if defined(XEN_PARAVIRT)
 #include <xen-x86/mm_pv.h>
 #endif
 
@@ -171,7 +171,7 @@ typedef unsigned long paddr_t;
 typedef unsigned long maddr_t;
 
 extern pgentry_t *pt_base;
-#if (defined XEN_PARAVIRT) && (defined CONFIG_XEN_PV)
+#ifdef XEN_PARAVIRT
 extern unsigned long *phys_to_machine_mapping;
 #endif
 
@@ -198,11 +198,10 @@ static __inline__ paddr_t machine_to_phys(maddr_t machine)
 
 #ifdef XEN_PARAVIRT
 #define to_phys(x)                 ((unsigned long)(x)-VIRT_START)
-#define to_virt(x)                 ((void *)((unsigned long)(x)+VIRT_START))
 #else
 #define to_phys(x)		   ukplat_virt_to_phys(x)
-#define to_virt(x)                 ((void *)((unsigned long)(x)+VIRT_START))
 #endif
+#define to_virt(x)                 ((void *)((unsigned long)(x)+VIRT_START))
 #define virt_to_pfn(_virt)         (PFN_DOWN(to_phys(_virt)))
 #define virt_to_mfn(_virt)         (pfn_to_mfn(virt_to_pfn(_virt)))
 #define mach_to_virt(_mach)        (to_virt(machine_to_phys(_mach)))

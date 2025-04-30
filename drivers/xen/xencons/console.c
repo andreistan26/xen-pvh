@@ -87,8 +87,10 @@
 #include <common/hypervisor.h>
 #include <xen/xen.h>
 
-#if ! defined(XEN_PARAVIRT)
+#if !defined(XEN_PARAVIRT)
 #include <uk/plat/paging.h>
+#include <xen/hvm/params.h>
+static uint64_t ring_pfn;
 #endif
 
 #if (defined __X86_32__) || (defined __X86_64__)
@@ -108,14 +110,12 @@
 #include <xen-arm/setup.h>
 #endif
 
-#include <xen/hvm/params.h>
 #include <xen/io/console.h>
 #include <xen/io/protocols.h>
 #include <xen/io/ring.h>
 
 static struct xencons_interface *console_ring;
 static uint64_t console_evtchn;
-static uint64_t ring_pfn;
 static int console_ready;
 
 /*
@@ -295,7 +295,7 @@ static int hv_console_prepare(struct ukplat_bootinfo *bi __unused)
 		UK_ASSERT(rc == 0);
 	}
 
-	console_ring = (struct xencons_ring*) (ring_pfn << PAGE_SHIFT);
+	console_ring = (struct xencons_ring*)(ring_pfn << PAGE_SHIFT);
 #endif
 	uk_console_init(&console_dev, "XenConsole", &console_ops,
 			UK_CONSOLE_FLAG_STDOUT | UK_CONSOLE_FLAG_STDIN);

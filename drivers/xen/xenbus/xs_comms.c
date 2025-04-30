@@ -64,7 +64,6 @@
 #include <xen/hvm/params.h>
 #endif
 
-
 /*
  * Xenstore handler structure
  */
@@ -600,6 +599,8 @@ int xs_comms_init(void)
 #if !defined(XEN_PARAVIRT)
 	uint64_t evtchn;
 	uint64_t store_pfn;
+	struct uk_pagetable *pt;
+	int rc;
 #endif
 
 	xs_request_pool_init(&xs_req_pool);
@@ -628,8 +629,8 @@ int xs_comms_init(void)
 	UK_ASSERT(hvm_get_parameter(HVM_PARAM_STORE_EVTCHN, &evtchn) == 0);
 	UK_ASSERT(hvm_get_parameter(HVM_PARAM_STORE_PFN, &store_pfn) == 0);
 
-	struct uk_pagetable *pt = ukplat_pt_get_active();
-	int rc = ukplat_page_map(pt, store_pfn << PAGE_SHIFT, store_pfn << PAGE_SHIFT, 1, PAGE_ATTR_PROT_RW, 0);
+	pt = ukplat_pt_get_active();
+	rc = ukplat_page_map(pt, store_pfn << PAGE_SHIFT, store_pfn << PAGE_SHIFT, 1, PAGE_ATTR_PROT_RW, 0);
 	if (rc == -EEXIST) {
 		rc = ukplat_page_unmap(pt, store_pfn << PAGE_SHIFT, 1, 0);
 		UK_ASSERT(rc == 0);
@@ -639,7 +640,7 @@ int xs_comms_init(void)
 	}
 
 	xsh.evtchn = evtchn;
-	xsh.buf = (struct xenstore_domain_interface *) (store_pfn << PAGE_SHIFT);
+	xsh.buf = (struct xenstore_domain_interface *)(store_pfn << PAGE_SHIFT);
 #endif
 	port = bind_evtchn(xsh.evtchn, xs_evtchn_handler, NULL);
 	UK_ASSERT(port == xsh.evtchn);

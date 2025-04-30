@@ -72,7 +72,6 @@
  */
 DECLARE_ASM_TRAP(divide_error);
 DECLARE_ASM_TRAP(debug);
-
 DECLARE_ASM_TRAP(nmi);
 DECLARE_ASM_TRAP(int3);
 DECLARE_ASM_TRAP(overflow);
